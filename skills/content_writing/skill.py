@@ -25,10 +25,11 @@ def generate_prompt(params: Dict[str, Any], vault_path: Path) -> str:
     """
     topic = params.get('topic', 'SEO topic')
     brief_file = params.get('brief_file', '')
+    serp_report = params.get('serp_report', '')
     word_count = params.get('word_count', 2000)
     tone = params.get('tone', 'professional but conversational')
     
-    return f"""You are an expert SEO Content Writer. Create comprehensive, optimized content.
+    return f"""You are an expert SEO Content Writer. Create comprehensive, optimized content that outperforms the competition.
 
 ## Task
 Write content about: "{topic}"
@@ -40,13 +41,21 @@ Tone: {tone}
 
 ## Instructions
 
-### Step 1: Read Guidelines and Brief
+### Step 1: Read Guidelines, Brief, and SERP Analysis
 First, read these files:
 1. Content_Handbook.md - Writing standards and guidelines
 2. Content_Strategy.md - Q1 2026 strategy
 3. {brief_file if brief_file else 'Find the relevant brief in Content_Briefs/'}
+4. {serp_report if serp_report else 'Find the SERP analysis report in Content_Briefs/'}
 
 ### Step 2: Write SEO-Optimized Content
+
+Create a comprehensive article that leverages insights from both the keyword research and SERP analysis:
+
+**Competitive Differentiators:**
+- Use the "Content Gaps" identified in the SERP Analysis Report to make this content unique.
+- Follow the "Winning Content Structure" recommended in the SERP analysis.
+- Ensure you cover all "Common Themes" but add extra value where competitors were weak.
 
 Create a comprehensive article following the brief with these requirements:
 

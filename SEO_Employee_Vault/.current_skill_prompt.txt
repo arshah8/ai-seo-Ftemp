@@ -1,7 +1,7 @@
-You are an expert SEO Content Writer. Create comprehensive, optimized content.
+You are an expert SEO Content Writer. Create comprehensive, optimized content that outperforms the competition.
 
 ## Task
-Write content about: "20260314 082727 Write An Article"
+Write content about: "20260314 083555 Article For Mmsu"
 Target Word Count: 2000 words
 Tone: professional but conversational
 
@@ -10,13 +10,21 @@ Tone: professional but conversational
 
 ## Instructions
 
-### Step 1: Read Guidelines and Brief
+### Step 1: Read Guidelines, Brief, and SERP Analysis
 First, read these files:
 1. Content_Handbook.md - Writing standards and guidelines
 2. Content_Strategy.md - Q1 2026 strategy
-3. /Users/arshah/Documents/GitHub/ai-seo-fte/SEO_Employee_Vault/Content_Ideas/GMAIL_20260314_082727_Write an article.md
+3. Content_Briefs/KEYWORD_BRIEF_20260314_083555_article_for_mmsu.md
+4. Content_Briefs/SERP_ANALYSIS_20260314_083555_article_for_mmsu.md
 
 ### Step 2: Write SEO-Optimized Content
+
+Create a comprehensive article that leverages insights from both the keyword research and SERP analysis:
+
+**Competitive Differentiators:**
+- Use the "Content Gaps" identified in the SERP Analysis Report to make this content unique.
+- Follow the "Winning Content Structure" recommended in the SERP analysis.
+- Ensure you cover all "Common Themes" but add extra value where competitors were weak.
 
 Create a comprehensive article following the brief with these requirements:
 
@@ -52,7 +60,7 @@ Create a comprehensive article following the brief with these requirements:
 ### Step 3: Create Content Draft
 
 Create a markdown file in `/Drafts/` named:
-`DRAFT_20260314_082727_write_an_article.md`
+`DRAFT_20260314_083555_article_for_mmsu.md`
 
 Use this structure:
 
@@ -60,8 +68,8 @@ Use this structure:
 ---
 type: content_draft
 skill: content_writing
-topic: 20260314 082727 Write An Article
-created: 2026-03-14T08:27:53.080993
+topic: 20260314 083555 Article For Mmsu
+created: 2026-03-14T08:45:03.223972
 status: pending_review
 word_count: [actual count]
 ---
@@ -180,7 +188,7 @@ Suggested internal links to add when publishing:
 
 *Created by SEO Content Writing Employee - Content Writing Skill*
 *Date: 2026-03-14*
-*Topic: 20260314 082727 Write An Article*
+*Topic: 20260314 083555 Article For Mmsu*
 *Status: Pending Review*
 ```
 
@@ -221,9 +229,9 @@ Before saving, review your content:
 type: approval_request
 action: review_content
 title: [Article Title]
-draft_file: DRAFT_20260314_082727_write_an_article.md
+draft_file: DRAFT_20260314_083555_article_for_mmsu.md
 word_count: [count]
-created: 2026-03-14T08:27:53.081053
+created: 2026-03-14T08:45:03.223995
 status: pending
 ---
 
@@ -231,7 +239,7 @@ status: pending
 
 ## Details
 - **Title:** [Article title]
-- **Topic:** 20260314 082727 Write An Article
+- **Topic:** 20260314 083555 Article For Mmsu
 - **Word Count:** [actual]
 - **SEO Score:** [self-assessed 0-100]
 - **Status:** Ready for review
@@ -255,7 +263,7 @@ Move to `/Rejected/` with specific comments
 ### Step 6: Update Dashboard
 
 Update `Dashboard.md`:
-- Add: "- [2026-03-14 08:27] ✍️ Content Draft Created: 20260314 082727 Write An Article"
+- Add: "- [2026-03-14 08:45] ✍️ Content Draft Created: 20260314 083555 Article For Mmsu"
 - Update "Drafts in Progress" count
 
 ### Step 7: Log Activity

@@ -199,38 +199,69 @@ class SEOContentOrchestrator:
             if send_email and recipient_email:
                 logger.info(f'Will send email to: {recipient_email}')
             
-            # Map content type to skill
-            skill_map = {
-                'keyword_research': 'keyword_research',
-                'content_writing': 'content_writing',
-                'content_optimization': 'content_optimization',
-                'general': 'keyword_research'  # Default to keyword research
-            }
-
-            skill_name = skill_map.get(content_type, 'keyword_research')
-
             # Extract topic from filename or content
             topic = self.extract_topic(filepath, content)
 
             # Execute skill if available
             if self.skill_executor:
-                logger.info(f'Executing skill: {skill_name} for topic: {topic}')
+                # Determine flow based on content type
+                if content_type in ['content_writing', 'general']:
+                    logger.info(f'Starting full SEO content pipeline for topic: {topic}')
+                    
+                    # 1. Keyword Research
+                    logger.info('Step 1/3: Executing Keyword Research')
+                    kr_params = {
+                        'topic': topic,
+                        'priority': 'high' if 'high' in content.lower() else 'medium',
+                        'source_file': str(filepath)
+                    }
+                    kr_success = self.skill_executor.execute_with_qwen('keyword_research', kr_params)
+                    
+                    if not kr_success:
+                        logger.warning('Keyword research failed, but continuing to SERP analysis')
+                    
+                    # 2. SERP Checking
+                    logger.info('Step 2/3: Executing SERP Checking')
+                    serp_params = {
+                        'topic': topic,
+                        'priority': kr_params['priority'],
+                        'keyword_brief': f'Content_Briefs/KEYWORD_BRIEF_{self.extract_topic(filepath, content).replace(" ", "_").lower()}.md'
+                    }
+                    serp_success = self.skill_executor.execute_with_qwen('serp_checking', serp_params)
+                    
+                    if not serp_success:
+                        logger.warning('SERP checking failed, but continuing to content writing')
+                    
+                    # 3. Content Writing
+                    logger.info('Step 3/3: Executing Content Writing')
+                    write_params = {
+                        'topic': topic,
+                        'priority': kr_params['priority'],
+                        'brief_file': serp_params['keyword_brief'],
+                        'serp_report': f'Content_Briefs/SERP_ANALYSIS_{self.extract_topic(filepath, content).replace(" ", "_").lower()}.md'
+                    }
+                    success = self.skill_executor.execute_with_qwen('content_writing', write_params)
 
-                # Prepare parameters
-                params = {
-                    'topic': topic,
-                    'priority': 'high' if 'high' in content.lower() else 'medium',
-                    'source_file': str(filepath)
-                }
-
-                # Add skill-specific params
-                if skill_name == 'content_writing':
-                    params['brief_file'] = str(filepath)
-                elif skill_name == 'content_optimization':
-                    params['target_keyword'] = topic
-
-                # Execute with qwen Code
-                success = self.skill_executor.execute_with_qwen(skill_name, params)
+                else:
+                    # Map other content types to single skills
+                    skill_map = {
+                        'keyword_research': 'keyword_research',
+                        'content_optimization': 'content_optimization'
+                    }
+                    skill_name = skill_map.get(content_type, 'keyword_research')
+                    
+                    logger.info(f'Executing single skill: {skill_name} for topic: {topic}')
+                    
+                    params = {
+                        'topic': topic,
+                        'priority': 'high' if 'high' in content.lower() else 'medium',
+                        'source_file': str(filepath)
+                    }
+                    
+                    if skill_name == 'content_optimization':
+                        params['target_keyword'] = topic
+                        
+                    success = self.skill_executor.execute_with_qwen(skill_name, params)
 
                 if success:
                     self._update_dashboard('processed', filepath.name, content_type)
