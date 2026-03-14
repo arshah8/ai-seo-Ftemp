@@ -1,0 +1,23 @@
+# SEO Content Writing Employee Dependencies
+
+# Core Automation
+watchdog==4.0.2
+python-dotenv==1.0.1
+
+# Google APIs
+google-api-python-client==2.159.0
+google-auth-httplib2==0.2.0
+google-auth-oauthlib==1.2.1
+
+# HTTP Requests
+requests==2.32.3
+
+# Logging & Utilities
+python-json-logger==2.0.7
+
+# Optional: For SEO APIs
+# ahrefs-api==0.1.0  # Uncomment if using Ahrefs
+# semrush-api==1.0.0  # Uncomment if using SEMrush
+
+# Optional: For WordPress MCP
+# wordpress-xmlrpc==2.1.0  # Uncomment if using WordPress XML-RPC

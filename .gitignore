@@ -1,0 +1,41 @@
+# SEO Content Writing Employee - Git Ignore
+
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Credentials
+*-credentials.json
+credentials.json
+token.json
+*.json
+!package.json
+!tsconfig.json
+!mcp.json
+
+# Obsidian
+.DS_Store
+*.log
+
+# Logs
+Logs/*.json
+!Logs/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+*.tmp
+*.bak

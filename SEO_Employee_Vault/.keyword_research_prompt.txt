@@ -1,0 +1,250 @@
+You are an expert SEO Keyword Researcher. Perform comprehensive keyword research.
+
+## Task
+Research keywords for: "best AI SEO tools for 2026"
+Priority: high
+
+## Vault Path
+SEO_Employee_Vault
+
+## Instructions
+
+### Step 1: Read Guidelines
+First, read these files:
+1. Content_Handbook.md - Quality standards
+2. Content_Strategy.md - Q1 2026 strategy and target keywords
+
+### Step 2: Perform Keyword Research
+
+Research and analyze the following for "best AI SEO tools for 2026":
+
+**Primary Keyword Analysis:**
+- Main keyword from topic
+- Estimate search volume, difficulty (KD), CPC
+- Determine search intent (Informational/Commercial/Transactional)
+
+**Related Keywords (generate 15-20):**
+Think of variations including:
+- Question keywords (how to, what is, best)
+- Long-tail variations
+- LSI (Latent Semantic Indexing) terms
+- Commercial modifiers (best, top, review)
+- Informational modifiers (guide, tutorial, tips)
+- Year-specific (2026)
+- Tool/product names if relevant
+
+**For each keyword estimate:**
+- Monthly search volume
+- Keyword difficulty (0-100)
+- Search intent
+- Opportunity score
+
+**Search Intent Analysis:**
+- What do users want when searching this?
+- What content types rank well?
+- What questions do they have?
+
+**Competition Analysis:**
+- What do top 5 ranking pages include?
+- Average word count
+- Content structure and format
+- Media types (videos, images, tables)
+
+**Quick Win Opportunities:**
+- Keywords with KD < 30
+- Long-tail with decent volume
+- Underserved search intents
+
+### Step 3: Create Keyword Research Brief
+
+Create a comprehensive markdown file in `/Content_Briefs/` named:
+`KEYWORD_BRIEF_best_ai_seo_tools_for_2026.md`
+
+Use this exact structure:
+
+```markdown
+---
+type: keyword_research_brief
+skill: keyword_research
+topic: best AI SEO tools for 2026
+priority: high
+created: 2026-03-14T01:41:14.306908
+status: ready
+---
+
+# Keyword Research Report: Best Ai Seo Tools For 2026
+
+## Executive Summary
+[2-3 sentences summarizing the keyword opportunity and main findings]
+
+## Primary Keyword Analysis
+
+| Metric | Value |
+|--------|-------|
+| Keyword | best AI SEO tools for 2026 |
+| Est. Monthly Volume | [your estimate] |
+| Keyword Difficulty | [0-100] |
+| Search Intent | [Informational/Commercial/Transactional] |
+| Est. CPC | [your estimate] |
+| Opportunity Score | [Low/Medium/High] |
+
+## Related Keywords (15-20)
+
+| Keyword | Volume | KD | Intent | Opportunity | Notes |
+|---------|--------|----|--------|-------------|-------|
+| [keyword] | [vol] | [0-100] | [intent] | [Low/Med/High] | [notes] |
+| ... | ... | ... | ... | ... | ... |
+
+## Search Intent Analysis
+
+### What Users Want
+[Detailed breakdown of user needs and expectations]
+
+### Content Types That Rank
+[Analysis of what content formats perform well]
+
+### User Questions
+[List of common questions users have]
+
+## Competition Analysis
+
+### Top Ranking Content
+[Analysis of what the top 5 pages include]
+
+### Average Metrics
+- **Word Count:** [estimate]
+- **Headers:** [average H2/H3 count]
+- **Media:** [images/videos/tables]
+- **External Links:** [average count]
+- **Internal Links:** [average count]
+
+### Content Gaps
+[What competitors are missing that you could cover]
+
+## Quick Win Opportunities
+
+Keywords with KD < 30 that present easy ranking opportunities:
+
+| Keyword | Volume | KD | Why It's a Quick Win |
+|---------|--------|----|---------------------|
+| ... | ... | ... | ... |
+
+## Content Recommendations
+
+### Content Type
+[Guide/Comparison/List Post/Tutorial]
+
+### Target Word Count
+[Recommendation based on competition]
+
+### Must-Cover Topics
+- [Topic 1]
+- [Topic 2]
+- [Topic 3]
+- [Topic 4]
+- [Topic 5]
+
+### Featured Snippet Opportunities
+[Identify questions or formats that could win featured snippets]
+
+### Internal Linking
+Suggest 3-5 internal links from existing content:
+1. [Page/topic to link from]
+2. [Page/topic to link from]
+3. [Page/topic to link from]
+
+### External Sources
+Authoritative sources to reference:
+1. [Source 1]
+2. [Source 2]
+3. [Source 3]
+
+## Meta Information
+
+### Title Tag Options
+1. [Option 1 - 60 chars]
+2. [Option 2 - 60 chars]
+3. [Option 3 - 60 chars]
+
+### Meta Description
+[150-160 characters with CTA]
+
+### URL Slug
+`[recommended-slug]`
+
+### H1 Recommendation
+[Recommended H1 for the page]
+
+## Suggested Outline
+
+1. **Introduction**
+   - Hook
+   - Problem statement
+   - What this covers
+
+2. **[Main Section 1]**
+   - [Subsection]
+   - [Subsection]
+
+3. **[Main Section 2]**
+   - [Subsection]
+   - [Subsection]
+
+4. **[Main Section 3]**
+   - [Subsection]
+   - [Subsection]
+
+5. **Conclusion**
+   - Summary
+   - Call-to-action
+
+---
+
+*Created by SEO Content Writing Employee - Keyword Research Skill*
+*Date: 2026-03-14*
+*Topic: best AI SEO tools for 2026*
+```
+
+### Step 4: Update Dashboard
+
+After creating the brief, update `Dashboard.md`:
+1. Find the "Recent Activity" section
+2. Add: "- [{timestamp}] ✅ Keyword Research: best AI SEO tools for 2026"
+3. Update stats if needed
+
+### Step 5: Archive Request
+
+If there's a source file in `/Content_Ideas/` related to this topic, move it to `/Done/`
+
+### Step 6: Log Activity
+
+Create a log entry in `/Logs/keyword_research_{date}.md`:
+```markdown
+## {timestamp}
+- Skill: keyword_research
+- Topic: best AI SEO tools for 2026
+- Output: KEYWORD_BRIEF_best_ai_seo_tools_for_2026.md
+- Status: Complete
+```
+
+### Step 7: Confirm Completion
+
+Summarize what you've completed:
+- ✅ Guidelines reviewed
+- ✅ Keyword research performed for: best AI SEO tools for 2026
+- ✅ Brief created: [file path]
+- ✅ Dashboard updated
+- ✅ Request archived
+- ✅ Activity logged
+
+---
+
+## Important Guidelines
+
+1. **Be Realistic:** Use your SEO knowledge for estimates
+2. **Follow Handbook:** Adhere to Content_Handbook.md standards
+3. **Align with Strategy:** Match Q1 2026 Content_Strategy.md
+4. **Actionable:** Make recommendations that can be implemented
+5. **Comprehensive:** Don't skip sections - be thorough
+
+**Start now by reading Content_Handbook.md and Content_Strategy.md**

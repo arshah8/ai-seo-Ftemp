@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="30">
+    <title>SEO Content Writing Employee - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .timestamp {
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .stat-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .folder-list {
+            list-style: none;
+        }
+        
+        .folder-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .folder-item:last-child {
+            border-bottom: none;
+        }
+        
+        .folder-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .folder-count {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .service-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .service-name {
+            font-weight: 500;
+        }
+        
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .status-running {
+            background: #10b981;
+            color: white;
+        }
+        
+        .status-stopped {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .activity-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .activity-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .activity-time {
+            color: #999;
+            font-size: 0.85em;
+            min-width: 80px;
+        }
+        
+        .activity-message {
+            color: #333;
+            flex: 1;
+        }
+        
+        .alert {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-title {
+            font-weight: bold;
+            color: #92400e;
+            margin-bottom: 5px;
+        }
+        
+        .alert-message {
+            color: #78350f;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 10px;
+            height: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 SEO Content Writing Employee</h1>
+            <p>Intelligent Email Processing & Content Creation System</p>
+            <div class="timestamp">Last Updated: 2026-03-14 08:10:41</div>
+        </div>
+
+        
+
+        <div class="grid">
+            <div class="card">
+                <h2>📊 Overview</h2>
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <span class="stat-number">21</span>
+                        <span class="stat-label">Total Files</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">0</span>
+                        <span class="stat-label">Inbox Emails</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>📁 Folder Status</h2>
+                <ul class="folder-list">
+                    <li class="folder-item">
+                        <span class="folder-name">📥 Inbox</span>
+                        <span class="folder-count">0</span>
+                    </li>
+                    <li class="folder-item">
+                        <span class="folder-name">💡 Content Ideas</span>
+                        <span class="folder-count">0</span>
+                    </li>
+                    <li class="folder-item">
+                        <span class="folder-name">✏️ Drafts</span>
+                        <span class="folder-count">0</span>
+                    </li>
+                    <li class="folder-item">
+                        <span class="folder-name">⏳ Approved</span>
+                        <span class="folder-count">0</span>
+                    </li>
+                    <li class="folder-item">
+                        <span class="folder-name">✅ Published</span>
+                        <span class="folder-count">21</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h2>🔧 Services</h2>
+                
+            <div class="service-item">
+                <span class="service-name">Gmail Watcher</span>
+                <span class="status-badge status-running">
+                    ● Running
+                </span>
+            </div>
+            
+            <div class="service-item">
+                <span class="service-name">Orchestrator</span>
+                <span class="status-badge status-stopped">
+                    ● Stopped
+                </span>
+            </div>
+            
+            <div class="service-item">
+                <span class="service-name">Dashboard Updater</span>
+                <span class="status-badge status-stopped">
+                    ● Stopped
+                </span>
+            </div>
+            
+            </div>
+            
+            <div class="card">
+                <h2>📈 Recent Activity</h2>
+                <div class="activity-list">
+                    
+            <div class="activity-item">
+                <span class="activity-time">07:19:02</span>
+                <span class="activity-message">Processing: GMAIL_20260314_065809_Write an article about AI SEO tools.md</span>
+            </div>
+            
+            <div class="activity-item">
+                <span class="activity-time">07:19:32</span>
+                <span class="activity-message">Processing: GMAIL_20260314_065809_Write an article about AI SEO tools.md</span>
+            </div>
+            
+            <div class="activity-item">
+                <span class="activity-time">07:22:02</span>
+                <span class="activity-message">Processing: GMAIL_20260314_072138_No Subject.md</span>
+            </div>
+            
+            <div class="activity-item">
+                <span class="activity-time">07:22:32</span>
+                <span class="activity-message">Processing: GMAIL_20260314_072138_No Subject.md</span>
+            </div>
+            
+            <div class="activity-item">
+                <span class="activity-time">07:23:02</span>
+                <span class="activity-message">Processing: GMAIL_20260314_072138_No Subject.md</span>
+            </div>
+            
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>⚡ Quick Actions</h2>
+            <div class="quick-actions">
+                <a href="Dashboard.md" class="action-btn">📄 View Markdown Dashboard</a>
+                <a href="Content_Ideas/" class="action-btn">💡 Browse Content Ideas</a>
+                <a href="Drafts/" class="action-btn">✏️ Review Drafts</a>
+                <a href="../SIMPLE_WORKFLOW.md" class="action-btn">📖 Workflow Guide</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Auto-refresh every 30 seconds
+        setTimeout(() => {
+            location.reload();
+        }, 30000);
+        
+        // Add smooth animations
+        document.querySelectorAll('.card').forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    </script>
+</body>
+</html>
