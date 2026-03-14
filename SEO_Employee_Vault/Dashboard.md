@@ -2,12 +2,12 @@
 
 ## 🔴 LIVE STATUS - Real-Time
 
-**Last Updated:** 2026-03-14 08:10:30
+**Last Updated:** 2026-03-14 08:29:33
 
 | Component | Status | Current Activity |
 |-----------|--------|------------------|
 | **Gmail Watcher** | 🔴 STOPPED | Stopped |
-| **Orchestrator** | 🟢 RUNNING | Waiting for content |
+| **Orchestrator** | 🟢 RUNNING | Processing content... |
 | **Email Sender** | 🟢 READY | Waiting for approved content |
 | **System** | 🟢 ONLINE | Running 24/7 |
 
@@ -19,9 +19,9 @@
 
 | Status | Count | Description |
 |--------|-------|-------------|
-| **In Inbox** | 89 | Emails waiting |
-| **In Content Ideas** | 0 | Empty |
-| **In Drafts** | 0 | ⏳ Empty |
+| **In Inbox** | 90 | Emails waiting |
+| **In Content Ideas** | 1 | Being processed |
+| **In Drafts** | 1 | ⏳ Waiting for your approval |
 | **In Approved** | 0 | Empty |
 | **Emails Sent Today** | 0 | ✅ Delivered |
 
@@ -31,7 +31,7 @@
 
 ### 📊 Email Tracking by Status
 
-- Pending: 15
+- Pending: 16
 - Processing: 0
 - Draft: 0
 - Published: 0
@@ -43,9 +43,9 @@
 
 | Folder | Files | Status |
 |--------|-------|--------|
-| **📥 Inbox/** | 89 | Emails waiting |
-| **💡 Content_Ideas/** | 0 | Empty |
-| **✏️ Drafts/** | 0 | ⏳ Empty |
+| **📥 Inbox/** | 90 | Emails waiting |
+| **💡 Content_Ideas/** | 1 | Being processed |
+| **✏️ Drafts/** | 2 | ⏳ Waiting for your approval |
 | **⏳ Approved/** | 0 | Empty |
 | **✅ Published/** | 21 | Emailed & completed |
 | **📁 Done/** | 3 | Archived |
@@ -54,6 +54,7 @@
 
 ## 📈 RECENT ACTIVITY
 
+- [2026-03-14 08:27:53] ✍️ Content Draft Created: 20260314 082727 Write An Article
 - [2026-03-14 07:19:02,596] Processing: GMAIL_20260314_065809_Write an article about AI SEO tools.md
 - [2026-03-14 07:19:32,630] Processing: GMAIL_20260314_065809_Write an article about AI SEO tools.md
 - [2026-03-14 07:22:02,651] Processing: GMAIL_20260314_072138_No Subject.md
@@ -64,7 +65,8 @@
 
 ## 🎯 CURRENTLY PROCESSING
 
-*Nothing processing right now*
+- 📄 GMAIL_20260314_082727_Write an article.md
+- ⏳ DRAFT_20260314_082727_write_an_article.md (Waiting for your approval)
 
 ---
 

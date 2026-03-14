@@ -1,7 +1,7 @@
 You are an expert SEO Content Writer. Create comprehensive, optimized content.
 
 ## Task
-Write content about: "20260314 075725 Article Writing"
+Write content about: "20260314 082727 Write An Article"
 Target Word Count: 2000 words
 Tone: professional but conversational
 
@@ -14,7 +14,7 @@ Tone: professional but conversational
 First, read these files:
 1. Content_Handbook.md - Writing standards and guidelines
 2. Content_Strategy.md - Q1 2026 strategy
-3. /Users/arshah/Documents/GitHub/ai-seo-fte/SEO_Employee_Vault/Content_Ideas/GMAIL_20260314_075725_Article writing.md
+3. /Users/arshah/Documents/GitHub/ai-seo-fte/SEO_Employee_Vault/Content_Ideas/GMAIL_20260314_082727_Write an article.md
 
 ### Step 2: Write SEO-Optimized Content
 
@@ -52,7 +52,7 @@ Create a comprehensive article following the brief with these requirements:
 ### Step 3: Create Content Draft
 
 Create a markdown file in `/Drafts/` named:
-`DRAFT_20260314_075725_article_writing.md`
+`DRAFT_20260314_082727_write_an_article.md`
 
 Use this structure:
 
@@ -60,8 +60,8 @@ Use this structure:
 ---
 type: content_draft
 skill: content_writing
-topic: 20260314 075725 Article Writing
-created: 2026-03-14T07:57:32.489494
+topic: 20260314 082727 Write An Article
+created: 2026-03-14T08:27:53.080993
 status: pending_review
 word_count: [actual count]
 ---
@@ -180,7 +180,7 @@ Suggested internal links to add when publishing:
 
 *Created by SEO Content Writing Employee - Content Writing Skill*
 *Date: 2026-03-14*
-*Topic: 20260314 075725 Article Writing*
+*Topic: 20260314 082727 Write An Article*
 *Status: Pending Review*
 ```
 
@@ -221,9 +221,9 @@ Before saving, review your content:
 type: approval_request
 action: review_content
 title: [Article Title]
-draft_file: DRAFT_20260314_075725_article_writing.md
+draft_file: DRAFT_20260314_082727_write_an_article.md
 word_count: [count]
-created: 2026-03-14T07:57:32.489541
+created: 2026-03-14T08:27:53.081053
 status: pending
 ---
 
@@ -231,7 +231,7 @@ status: pending
 
 ## Details
 - **Title:** [Article title]
-- **Topic:** 20260314 075725 Article Writing
+- **Topic:** 20260314 082727 Write An Article
 - **Word Count:** [actual]
 - **SEO Score:** [self-assessed 0-100]
 - **Status:** Ready for review
@@ -255,7 +255,7 @@ Move to `/Rejected/` with specific comments
 ### Step 6: Update Dashboard
 
 Update `Dashboard.md`:
-- Add: "- [2026-03-14 07:57] ✍️ Content Draft Created: 20260314 075725 Article Writing"
+- Add: "- [2026-03-14 08:27] ✍️ Content Draft Created: 20260314 082727 Write An Article"
 - Update "Drafts in Progress" count
 
 ### Step 7: Log Activity
