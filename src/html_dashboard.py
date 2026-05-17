@@ -129,73 +129,87 @@ class HTMLDashboardGenerator:
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="refresh" content="30">
     <title>SEO Content Writing Employee - Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        * {{
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {{
+            --brand-dark: #0F1B2D;
+            --brand-blue: #0d6efd;
+            --brand-cyan: #0dcaf0;
+            --text-light: #e9ecef;
+            --text-muted: #adb5bd;
         }}
         
         body {{
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Rethink Sans', sans-serif;
+            background-color: var(--brand-dark);
+            color: var(--text-light);
             min-height: 100vh;
-            padding: 20px;
+            padding: 2rem 0;
+            position: relative;
+        }}
+
+        /* Glow Effects */
+        .glow-blob {{
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(13,202,240,0.1) 0%, rgba(15,27,45,0) 70%);
+            border-radius: 50%;
+            z-index: -1;
+            top: 10%;
+            left: -10%;
+            filter: blur(40px);
+        }}
+        .glow-blob.right {{
+            top: 40%;
+            left: auto;
+            right: -10%;
         }}
         
-        .container {{
-            max-width: 1400px;
-            margin: 0 auto;
+        .glass-card {{
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
         }}
         
         .header {{
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            margin-bottom: 2rem;
         }}
         
         .header h1 {{
-            color: #667eea;
-            font-size: 2.5em;
-            margin-bottom: 10px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
         }}
         
         .header p {{
-            color: #666;
-            font-size: 1.1em;
+            color: var(--text-muted);
         }}
         
         .timestamp {{
-            color: #999;
-            font-size: 0.9em;
-            margin-top: 10px;
+            color: var(--text-muted);
+            font-size: 0.85em;
+            opacity: 0.8;
         }}
         
-        .grid {{
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-bottom: 20px;
-        }}
-        
-        .card {{
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            transition: transform 0.3s ease;
-        }}
-        
-        .card:hover {{
-            transform: translateY(-5px);
-        }}
-        
-        .card h2 {{
-            color: #667eea;
-            font-size: 1.3em;
-            margin-bottom: 20px;
+        h2 {{
+            color: #fff;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -204,40 +218,44 @@ class HTMLDashboardGenerator:
         .stat-grid {{
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
+            gap: 1rem;
         }}
         
         .stat-item {{
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 10px;
+            background: rgba(13, 202, 240, 0.05);
+            border: 1px solid rgba(13, 202, 240, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem 1rem;
             text-align: center;
         }}
         
         .stat-number {{
-            font-size: 2.5em;
-            font-weight: bold;
-            display: block;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--brand-cyan);
+            line-height: 1;
+            margin-bottom: 0.5rem;
         }}
         
         .stat-label {{
-            font-size: 0.9em;
-            opacity: 0.9;
-            margin-top: 5px;
-            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }}
         
         .folder-list {{
             list-style: none;
+            padding: 0;
+            margin: 0;
         }}
         
         .folder-item {{
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #eee;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }}
         
         .folder-item:last-child {{
@@ -245,46 +263,50 @@ class HTMLDashboardGenerator:
         }}
         
         .folder-name {{
+            color: var(--text-light);
             font-weight: 500;
-            color: #333;
         }}
         
         .folder-count {{
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 5px 15px;
+            background: rgba(13, 202, 240, 0.1);
+            color: var(--brand-cyan);
+            padding: 0.2rem 0.8rem;
             border-radius: 20px;
-            font-weight: bold;
-            font-size: 0.9em;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border: 1px solid rgba(13, 202, 240, 0.3);
         }}
         
         .service-item {{
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 15px 0;
-            border-bottom: 1px solid #eee;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }}
         
         .service-name {{
+            color: var(--text-light);
             font-weight: 500;
         }}
         
         .status-badge {{
-            padding: 5px 15px;
+            padding: 0.2rem 0.8rem;
             border-radius: 20px;
-            font-size: 0.85em;
-            font-weight: bold;
+            font-size: 0.8rem;
+            font-weight: 700;
         }}
         
         .status-running {{
-            background: #10b981;
-            color: white;
+            background: rgba(32, 201, 151, 0.1);
+            color: var(--brand-teal);
+            border: 1px solid rgba(32, 201, 151, 0.3);
         }}
         
         .status-stopped {{
-            background: #ef4444;
-            color: white;
+            background: rgba(220, 53, 69, 0.1);
+            color: #ff6b6b;
+            border: 1px solid rgba(220, 53, 69, 0.3);
         }}
         
         .activity-list {{
@@ -292,177 +314,139 @@ class HTMLDashboardGenerator:
             overflow-y: auto;
         }}
         
+        /* Custom Scrollbar for activity list */
+        .activity-list::-webkit-scrollbar {{
+            width: 6px;
+        }}
+        .activity-list::-webkit-scrollbar-track {{
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }}
+        .activity-list::-webkit-scrollbar-thumb {{
+            background: rgba(13, 202, 240, 0.3);
+            border-radius: 10px;
+        }}
+        
         .activity-item {{
-            padding: 10px 0;
-            border-bottom: 1px solid #eee;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             display: flex;
-            gap: 10px;
+            gap: 1rem;
         }}
         
         .activity-time {{
-            color: #999;
-            font-size: 0.85em;
-            min-width: 80px;
+            color: var(--brand-cyan);
+            font-size: 0.85rem;
+            min-width: 70px;
+            font-weight: 600;
         }}
         
         .activity-message {{
-            color: #333;
+            color: var(--text-muted);
+            font-size: 0.9rem;
             flex: 1;
         }}
         
-        .alert {{
-            background: #fef3c7;
-            border-left: 4px solid #f59e0b;
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 20px;
+        .alert-warning-glass {{
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            color: #ffc107;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }}
-        
-        .alert-title {{
-            font-weight: bold;
-            color: #92400e;
-            margin-bottom: 5px;
-        }}
-        
-        .alert-message {{
-            color: #78350f;
-        }}
-        
-        .quick-actions {{
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }}
-        
-        .action-btn {{
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 15px 25px;
-            border-radius: 10px;
-            font-size: 1em;
-            font-weight: 500;
-            cursor: pointer;
-            transition: transform 0.2s ease;
+
+        .btn-outline-glow {{
+            color: var(--brand-cyan);
+            border: 1px solid rgba(13, 202, 240, 0.5);
+            background: rgba(13, 202, 240, 0.05);
+            border-radius: 50px;
+            padding: 0.5rem 1.5rem;
             text-decoration: none;
-            display: inline-block;
-            text-align: center;
+            transition: all 0.3s ease;
+            font-weight: 500;
         }}
         
-        .action-btn:hover {{
-            transform: scale(1.05);
-        }}
-        
-        .progress-bar {{
-            background: #e5e7eb;
-            border-radius: 10px;
-            height: 10px;
-            margin-top: 10px;
-            overflow: hidden;
-        }}
-        
-        .progress-fill {{
-            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-            height: 100%;
-            transition: width 0.5s ease;
+        .btn-outline-glow:hover {{
+            background: rgba(13, 202, 240, 0.15);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(13, 202, 240, 0.3);
         }}
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🎯 SEO Content Writing Employee</h1>
-            <p>Intelligent Email Processing & Content Creation System</p>
-            <div class="timestamp">Last Updated: {timestamp}</div>
-        </div>
+    <div class="glow-blob"></div>
+    <div class="glow-blob right"></div>
 
-        {'<div class="alert"><div class="alert-title">⚠️ Pending Actions</div><div class="alert-message">' +
-         f'{drafts_waiting} draft(s) need your review</div></div>'
-         if drafts_waiting > 0 else ''}
-
-        <div class="grid">
-            <div class="card">
-                <h2>📊 Overview</h2>
-                <div class="stat-grid">
-                    <div class="stat-item">
-                        <span class="stat-number">{total_files}</span>
-                        <span class="stat-label">Total Files</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-number">{stats.get('Inbox', 0)}</span>
-                        <span class="stat-label">Inbox Emails</span>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="card">
-                <h2>📁 Folder Status</h2>
-                <ul class="folder-list">
-                    <li class="folder-item">
-                        <span class="folder-name">📥 Inbox</span>
-                        <span class="folder-count">{stats.get('Inbox', 0)}</span>
-                    </li>
-                    <li class="folder-item">
-                        <span class="folder-name">💡 Content Ideas</span>
-                        <span class="folder-count">{stats.get('Content_Ideas', 0)}</span>
-                    </li>
-                    <li class="folder-item">
-                        <span class="folder-name">✏️ Drafts</span>
-                        <span class="folder-count">{stats.get('Drafts', 0)}</span>
-                    </li>
-                    <li class="folder-item">
-                        <span class="folder-name">⏳ Approved</span>
-                        <span class="folder-count">{stats.get('Approved', 0)}</span>
-                    </li>
-                    <li class="folder-item">
-                        <span class="folder-name">✅ Published</span>
-                        <span class="folder-count">{stats.get('Published', 0)}</span>
-                    </li>
-                </ul>
-            </div>
-            
-            <div class="card">
-                <h2>🔧 Services</h2>
-                {services_html}
-            </div>
-            
-            <div class="card">
-                <h2>📈 Recent Activity</h2>
-                <div class="activity-list">
-                    {activity_html}
-                </div>
-            </div>
-        </div>
+    <div class="container" style="max-width: 1200px;">
         
-        <div class="card">
-            <h2>⚡ Quick Actions</h2>
-            <div class="quick-actions">
-                <a href="Dashboard.md" class="action-btn">📄 View Markdown Dashboard</a>
-                <a href="Content_Ideas/" class="action-btn">💡 Browse Content Ideas</a>
-                <a href="Drafts/" class="action-btn">✏️ Review Drafts</a>
-                <a href="../SIMPLE_WORKFLOW.md" class="action-btn">📖 Workflow Guide</a>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="index.html" class="btn-outline-glow">← Back to Home</a>
+        </div>
+
+        <div class="header glass-card">
+            <h1>Engine Live Stats</h1>
+            <p>Real-time telemetry for the REO Rank Agent</p>
+            <div class="timestamp">Last Updated: {{timestamp}}</div>
+        </div>
+
+        {{'<div class="alert-warning-glass">⚠️ <b>Action Required:</b> ' + str(drafts_waiting) + ' draft(s) need your review in the Drafts folder.</div>' if drafts_waiting > 0 else ''}}
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="glass-card h-100">
+                    <h2>📈 Overview</h2>
+                    <div class="stat-grid mb-4">
+                        <div class="stat-item">
+                            <div class="stat-number">{{total_files}}</div>
+                            <div class="stat-label">Total Files Processed</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">{{stats.get('Published', 0)}}</div>
+                            <div class="stat-label">Successfully Published</div>
+                        </div>
+                    </div>
+                    
+                    <h2 class="mt-4">📁 Pipeline Status</h2>
+                    <ul class="folder-list">
+                        <li class="folder-item">
+                            <span class="folder-name">📥 Inbox (Pending)</span>
+                            <span class="folder-count">{{stats.get('Inbox', 0)}}</span>
+                        </li>
+                        <li class="folder-item">
+                            <span class="folder-name">💡 Content Ideas (Backlog)</span>
+                            <span class="folder-count">{{stats.get('Content_Ideas', 0)}}</span>
+                        </li>
+                        <li class="folder-item">
+                            <span class="folder-name">✏️ Drafts (Needs Review)</span>
+                            <span class="folder-count">{{stats.get('Drafts', 0)}}</span>
+                        </li>
+                        <li class="folder-item">
+                            <span class="folder-name">⏳ Approved (Processing)</span>
+                            <span class="folder-count">{{stats.get('Approved', 0)}}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="glass-card mb-4">
+                    <h2>🔧 Services</h2>
+                    {{services_html}}
+                </div>
+                
+                <div class="glass-card h-100">
+                    <h2>⚡ Live Activity</h2>
+                    <div class="activity-list">
+                        {{activity_html}}
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-    
-    <script>
-        // Auto-refresh every 30 seconds
-        setTimeout(() => {{
-            location.reload();
-        }}, 30000);
-        
-        // Add smooth animations
-        document.querySelectorAll('.card').forEach((card, index) => {{
-            card.style.opacity = '0';
-            card.style.transform = 'translateY(20px)';
-            setTimeout(() => {{
-                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                card.style.opacity = '1';
-                card.style.transform = 'translateY(0)';
-            }}, index * 100);
-        }});
-    </script>
 </body>
 </html>
 '''

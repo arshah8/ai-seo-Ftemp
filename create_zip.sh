@@ -20,6 +20,10 @@ zip -r $ZIP_NAME . \
   -x "SEO_Employee_Vault/Approved/*" \
   -x "SEO_Employee_Vault/Published/*" \
   -x "SEO_Employee_Vault/Inbox/*" \
-  -x "SEO_Employee_Vault/Content_Ideas/*"
+  -x "SEO_Employee_Vault/Content_Ideas/*" \
+  -x ".env*" \
+  -x "*.json" \
+  -x "*credentials*" \
+  -x "token*"
 
 echo "✅ Done! You can now upload '$ZIP_NAME' to your Linode."
