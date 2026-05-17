@@ -1,0 +1,1 @@
+{"web":{"client_id":"366027695577-at5jo1j93pl634da0fl96i8fphmp4f3k.apps.googleusercontent.com","project_id":"ivory-setup-473423-p8","auth_uri":"https://accounts.google.com/o/oauth2/auth","token_uri":"https://oauth2.googleapis.com/token","auth_provider_x509_cert_url":"https://www.googleapis.com/oauth2/v1/certs","client_secret":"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"}}

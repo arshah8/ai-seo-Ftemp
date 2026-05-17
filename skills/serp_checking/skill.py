@@ -137,6 +137,31 @@ def sanitize_topic(topic: str) -> str:
     return topic.replace(' ', '_').lower()
 
 
+def run(params: Dict[str, Any], vault_path: Path, llm_client=None, context=None) -> Dict[str, Any]:
+    """Execute SERP analysis with ScrapingFish."""
+    import os
+    import sys
+    sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
+    from serp_scraper import SerpScraper
+    from pipeline_runner import write_serp_analysis
+
+    topic = params.get("topic", "SEO topic")
+    country = params.get("target_country", "us")
+    lang = params.get("target_language", "en")
+    scraper = SerpScraper()
+    serp = scraper.scrape_serp(topic, country=country, lang=lang)
+    urls = [r["url"] for r in serp.get("results", [])[:3] if r.get("url")]
+    competitors = scraper.scrape_competitors(urls, max_pages=3)
+    path = write_serp_analysis(Path(vault_path), topic, serp, competitors)
+    return {
+        "skill": "serp_checking",
+        "topic": topic,
+        "report_path": str(path),
+        "status": "completed",
+        "serp": serp,
+    }
+
+
 def execute(params: Dict[str, Any], vault_path: Path) -> Dict[str, Any]:
     """Execute the SERP checking skill."""
     logger.info(f'Executing SERP checking skill for: {params.get("topic")}')

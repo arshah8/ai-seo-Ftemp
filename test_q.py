@@ -9,8 +9,10 @@ token_path = Path('token.json')
 creds = Credentials.from_authorized_user_file(token_path)
 service = build('gmail', 'v1', credentials=creds)
 
-results = service.users().messages().list(userId='me', q='newer_than:2d', maxResults=10).execute()
+results = service.users().messages().list(userId='me', q='is:unread in:inbox newer_than:1d', maxResults=10).execute()
 messages = results.get('messages', [])
-print(f"Found {len(messages)} messages with newer_than:2d")
-for msg in messages:
-    print(msg['id'])
+print(f"Found {len(messages)} unread messages")
+for msg_stub in messages:
+    msg = service.users().messages().get(userId='me', id=msg_stub['id'], format='metadata', metadataHeaders=['From', 'Subject']).execute()
+    headers = {h['name']: h['value'] for h in msg['payload']['headers']}
+    print(f"ID: {msg_stub['id']}, From: {headers.get('From')}, Subject: {headers.get('Subject')}")

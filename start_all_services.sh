@@ -10,8 +10,12 @@ echo "SEO Content Writing Employee - Starting All Services"
 echo "============================================================"
 echo ""
 
-cd /Users/arshah/Documents/GitHub/ai-seo-fte
+cd /Users/rao/Documents/reo-limited-backend/ai-seo-Ftemp
 source venv/bin/activate
+
+# Load env and avoid local proxy tunnel issues for API calls
+set -a && source .env && set +a
+unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
 
 # Create logs directory
 mkdir -p logs
@@ -32,8 +36,8 @@ start_service() {
     if pgrep -f "$command" > /dev/null 2>&1; then
         echo "  ⚠️  $name is already running"
     else
-        # Start in background
-        eval "$command" > "$log_file" 2>&1 &
+        # Start detached so it survives terminal close
+        nohup bash -c "$command" > "$log_file" 2>&1 < /dev/null &
         PID=$!
         echo "  ✅ $name started (PID: $PID)"
         echo "  📄 Log: $log_file"
@@ -87,8 +91,8 @@ echo "✅ All Services Started!"
 echo "============================================================"
 echo ""
 echo "📧 To send content requests:"
-echo "   Email: developmentemail76@gmail.com"
-echo "   Subject: Write an article about [topic]"
+echo "   Email: app.reorank@gmail.com (inbox monitored)"
+echo "   Subject must contain: Article Request"
 echo ""
 echo "📂 To check logs:"
 echo "   tail -f logs/gmail_processor.log"
@@ -100,6 +104,6 @@ echo "   pkill -f orchestrator.py"
 echo "   pkill -f filesystem_watcher.py"
 echo ""
 echo "📁 Obsidian Vault:"
-echo "   /Users/arshah/Documents/GitHub/ai-seo-fte/SEO_Employee_Vault"
+echo "   /Users/rao/Documents/reo-limited-backend/ai-seo-Ftemp/SEO_Employee_Vault"
 echo ""
 echo "============================================================"

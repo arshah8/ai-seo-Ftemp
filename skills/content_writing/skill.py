@@ -326,6 +326,49 @@ def sanitize_topic(topic: str) -> str:
     return topic.replace(' ', '_').lower()
 
 
+def run(params: Dict[str, Any], vault_path: Path, llm_client=None, context=None) -> Dict[str, Any]:
+    """Execute divided content writing pipeline via OpenRouter."""
+    import asyncio
+    import sys
+    sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
+    from llm_client import LLMClient
+    from skills.content_writing.pipeline import ArticleContext, ContentWritingPipeline
+    from pipeline_runner import save_draft, save_pending_approval
+    from content_scorer import ContentScorer
+
+    llm = llm_client or LLMClient()
+    ctx_data = context or {}
+    ctx = ArticleContext(
+        topic=params.get("topic", "SEO topic"),
+        content_type=params.get("content_type", "informational"),
+        tone=params.get("tone", "professional"),
+        word_count=params.get("word_count", 2000),
+        keyword_brief=ctx_data.get("keyword_brief", {}),
+        serp_data=ctx_data.get("serp_data", {}),
+        required_entities=ctx_data.get("required_entities", []),
+        tfidf_gaps=ctx_data.get("tfidf_gaps", []),
+        external_links=params.get("external_links", []),
+        batch_context=ctx_data.get("batch_context", ""),
+        user_instructions=params.get("instructions", ""),
+    )
+    pipeline = ContentWritingPipeline(llm)
+    draft = asyncio.run(pipeline.run(ctx))
+    scorer = ContentScorer()
+    score = scorer.score(draft, ctx.topic, ctx.required_entities, target_word_count=ctx.word_count)
+    draft_path = save_draft(Path(vault_path), ctx.topic, draft, score)
+    approval_path = save_pending_approval(
+        Path(vault_path), ctx.topic, draft_path, score,
+        {"email": params.get("email", "")},
+    )
+    return {
+        "skill": "content_writing",
+        "draft_path": str(draft_path),
+        "approval_path": str(approval_path),
+        "score": score,
+        "status": "completed",
+    }
+
+
 def execute(params: Dict[str, Any], vault_path: Path) -> Dict[str, Any]:
     """Execute the content writing skill."""
     logger.info(f'Executing content writing skill for: {params.get("topic")}')

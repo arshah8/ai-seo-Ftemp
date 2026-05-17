@@ -1,11 +1,13 @@
 import os
+import re
 import sys
 import time
 import logging
 import json
+import base64
 from pathlib import Path
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Set
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -82,8 +84,60 @@ class GmailProcessor:
         self.inbox.mkdir(parents=True, exist_ok=True)
         self.content_ideas.mkdir(parents=True, exist_ok=True)
 
+        self.allowed_emails = self._load_allowed_emails()
+        self.required_subject = os.getenv("REQUIRED_EMAIL_SUBJECT", "Article Request").strip().strip('"\'')
+        self.expected_inbox = os.getenv("GMAIL_INBOX_EMAIL", "app.reorank@gmail.com").strip().lower()
+
         # Authenticate
         self._authenticate()
+
+    def _load_allowed_emails(self) -> Set[str]:
+        raw = os.getenv("ALLOWED_EMAILS", "")
+        raw = raw.strip().strip('"\'')
+        return {e.strip().lower() for e in raw.split(",") if e.strip()}
+
+    def _extract_email_address(self, from_header: str) -> str:
+        match = re.search(r"<([^>]+)>", from_header)
+        if match:
+            return match.group(1).lower().strip()
+        return from_header.lower().strip()
+
+    def _is_allowlisted(self, from_header: str) -> bool:
+        if not self.allowed_emails:
+            return True
+        return self._extract_email_address(from_header) in self.allowed_emails
+
+    def _fetch_email_body(self, message_id: str) -> str:
+        """Fetch full email body text."""
+        if not self.service:
+            return ""
+        try:
+            msg = self.service.users().messages().get(
+                userId="me", id=message_id, format="full"
+            ).execute()
+
+            def decode_part(part):
+                data = part.get("body", {}).get("data")
+                if data:
+                    return base64.urlsafe_b64decode(data).decode("utf-8", errors="replace")
+                return ""
+
+            payload = msg.get("payload", {})
+            if "parts" in payload:
+                texts = []
+                for part in payload["parts"]:
+                    mime = part.get("mimeType", "")
+                    if mime == "text/plain":
+                        texts.append(decode_part(part))
+                    elif mime == "multipart/alternative" and "parts" in part:
+                        for sub in part["parts"]:
+                            if sub.get("mimeType") == "text/plain":
+                                texts.append(decode_part(sub))
+                return "\n".join(t for t in texts if t)
+            return decode_part(payload)
+        except Exception as e:
+            logger.warning("Could not fetch full body for %s: %s", message_id, e)
+            return ""
     
     def _authenticate(self):
         """Authenticate with Gmail API"""
@@ -99,6 +153,12 @@ class GmailProcessor:
             profile = self.service.users().getProfile(userId='me').execute()
             self.my_email = profile["emailAddress"].lower()
             logger.info(f'✅ Connected to: {self.my_email}')
+            if self.expected_inbox and self.my_email != self.expected_inbox:
+                logger.warning(
+                    'Inbox is %s but GMAIL_INBOX_EMAIL=%s — re-run auth_gmail_send.py on the correct account',
+                    self.my_email,
+                    self.expected_inbox,
+                )
             return True
             
         except Exception as e:
@@ -113,7 +173,7 @@ class GmailProcessor:
         try:
             # Only fetch UNREAD emails from inbox (last 1 day)
             # HARDENED: Use -from:me and in:inbox to exclude sent/drafts more strictly
-            query = 'is:unread in:inbox newer_than:1d -from:me'
+            query = f'is:unread in:inbox newer_than:1d -from:me'
 
             logger.debug(f'🔍 Checking UNREAD recent inbox emails (excluding sent)...')
 
@@ -161,16 +221,29 @@ class GmailProcessor:
                     logger.debug(f'⏭️  Excluding sent email (via header): {subject[:50]}')
                     continue
 
+                if not self._is_allowlisted(headers.get("From", "")):
+                    logger.info(f'⏭️  Blocked non-allowlisted sender: {from_email[:60]}')
+                    continue
+
+                if self.required_subject and self.required_subject.lower() not in subject:
+                    logger.debug(
+                        '⏭️  Skipping — subject must contain "%s": %s',
+                        self.required_subject,
+                        subject[:60],
+                    )
+                    continue
+
                 # EXCLUDE: Check if email contains exclusion keywords
                 is_excluded = any(exclude in full_text for exclude in self.EXCLUDE_KEYWORDS)
                 if is_excluded:
                     logger.debug(f'⏭️  Excluded (irrelevant): {subject[:50]}')
                     continue
 
-                # Check if content-related
-                is_relevant = any(keyword in full_text for keyword in self.CONTENT_KEYWORDS)
+                # Allowlisted sender + required subject phrase (already checked above)
+                is_relevant = self._is_allowlisted(headers.get("From", ""))
 
                 if is_relevant:
+                    body_text = self._fetch_email_body(message["id"])
                     # Extract thread info for reply detection
                     thread_id = msg.get('threadId')
 
@@ -187,9 +260,11 @@ class GmailProcessor:
                         'inReplyTo': in_reply_to,
                         'subject': headers.get('Subject', 'No Subject'),
                         'from': headers.get('From', 'Unknown'),
+                        'sender_email': self._extract_email_address(headers.get('From', '')),
                         'to': headers.get('To', 'Unknown'),
                         'date': headers.get('Date', 'Unknown'),
-                        'snippet': msg.get('snippet', '')
+                        'snippet': msg.get('snippet', ''),
+                        'body': body_text or msg.get('snippet', ''),
                     })
 
             if relevant_emails:
@@ -282,11 +357,15 @@ Timestamp: {datetime.now().isoformat()}
         if in_reply_to:
             reply_note = f"\n**Reply to:** {in_reply_to}\n"
 
+        sender_email = email.get('sender_email') or self._extract_email_address(email['from'])
+        body_content = email.get('body') or email.get('snippet', '')
+
         content = f"""---
-type: email_request
+type: content_request
 source: gmail
 from: {email['from']}
-recipient_email: {email['from']}
+sender_email: {sender_email}
+recipient_email: {sender_email}
 subject: {email['subject']}
 received: {email['date']}
 created: {datetime.now().isoformat()}
@@ -294,6 +373,7 @@ priority: high
 status: ready_for_processing
 gmail_id: {email['id']}
 thread_id: {thread_id or 'N/A'}
+send_email_on_complete: true
 {reply_note}
 ---
 
@@ -307,7 +387,7 @@ thread_id: {thread_id or 'N/A'}
 {reply_note}
 ## Email Content
 
-{email['snippet']}
+{body_content}
 
 ## Suggested Actions
 
@@ -381,7 +461,7 @@ thread_id: {thread_id or 'N/A'}
 
 def main():
     """Main entry point"""
-    vault_path = os.getenv('VAULT_PATH', '/Users/arshah/Documents/GitHub/ai-seo-fte/SEO_Employee_Vault')
+    vault_path = os.getenv('VAULT_PATH', './SEO_Employee_Vault')
     
     processor = GmailProcessor(
         vault_path=vault_path,

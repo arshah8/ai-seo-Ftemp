@@ -287,6 +287,26 @@ def sanitize_topic(topic: str) -> str:
     return topic.replace(' ', '_').lower()
 
 
+def run(params: Dict[str, Any], vault_path: Path, llm_client=None, context=None) -> Dict[str, Any]:
+    """Execute keyword research with real Google Suggest + Trends data."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
+    from keyword_engine import KeywordEngine
+    from pipeline_runner import write_keyword_brief
+
+    topic = params.get("topic", "SEO topic")
+    engine = KeywordEngine()
+    brief = engine.build_keyword_brief(topic)
+    path = write_keyword_brief(Path(vault_path), topic, brief)
+    return {
+        "skill": "keyword_research",
+        "topic": topic,
+        "brief_path": str(path),
+        "status": "completed",
+        "brief": brief,
+    }
+
+
 def execute(params: Dict[str, Any], vault_path: Path) -> Dict[str, Any]:
     """
     Execute the keyword research skill.

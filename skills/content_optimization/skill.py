@@ -243,6 +243,62 @@ def sanitize_topic(topic: str) -> str:
     return topic.replace(' ', '_').lower()
 
 
+def run(params: Dict[str, Any], vault_path: Path, llm_client=None, context=None) -> Dict[str, Any]:
+    """Analyze draft with NLP engine and content scorer."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
+    from nlp_engine import NLPEngine
+    from content_scorer import ContentScorer
+
+    target_keyword = params.get("target_keyword", params.get("topic", "SEO"))
+    content_path = params.get("content", "")
+    vault = Path(vault_path)
+
+    if content_path and (vault / content_path).exists():
+        content = (vault / content_path).read_text()
+    elif params.get("draft_file") and (vault / params["draft_file"]).exists():
+        content = (vault / params["draft_file"]).read_text()
+    else:
+        drafts = sorted((vault / "Drafts").glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)
+        content = drafts[0].read_text() if drafts else ""
+
+    nlp = NLPEngine()
+    entities = nlp.extract_topical_entities([content])
+    nlp.unload()
+    scorer = ContentScorer()
+    score = scorer.score(content, target_keyword, entities)
+
+    safe_keyword = sanitize_topic(target_keyword)
+    report_path = vault / "Content_Briefs" / f"OPTIMIZATION_REPORT_{safe_keyword}.md"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(f"""---
+type: optimization_report
+keyword: {target_keyword}
+score: {score.get('total', 0)}
+created: {datetime.now().isoformat()}
+---
+
+# Optimization Report: {target_keyword}
+
+**Total Score:** {score.get('total', 0)}/100
+
+## Breakdown
+{chr(10).join(f'- {k}: {v}' for k, v in score.items() if k.endswith('_score') or k == 'word_count_actual')}
+
+## Issues
+{chr(10).join(f'- {i}' for i in score.get('issues', []))}
+
+## Topical Entities Found
+{', '.join(entities[:20])}
+""")
+    return {
+        "skill": "content_optimization",
+        "report_path": str(report_path),
+        "score": score,
+        "status": "completed",
+    }
+
+
 def execute(params: Dict[str, Any], vault_path: Path) -> Dict[str, Any]:
     """Execute the content optimization skill."""
     logger.info(f'Executing content optimization for: {params.get("target_keyword")}')

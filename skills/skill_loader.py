@@ -149,62 +149,65 @@ class SkillExecutor:
                 'timestamp': datetime.now().isoformat()
             }
     
-    def execute_with_qwen(self, skill_name: str, params: Dict[str, Any]) -> bool:
+    def execute_with_llm(
+        self,
+        skill_name: str,
+        params: Dict[str, Any],
+        llm_client=None,
+        context: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
         """
-        Execute a skill using qwen Code.
-        
-        This triggers qwen Code with the skill's prompt.
-        
-        Args:
-            skill_name: Name of the skill to execute
-            params: Parameters for the skill
-            
-        Returns:
-            True if successful, False otherwise
+        Execute a skill using Python run() or OpenRouter fallback.
         """
+        context = context or {}
         try:
-            # Load the skill to get its prompt
             skill_module = self.load_skill(skill_name)
-            
-            # Generate the prompt
-            if hasattr(skill_module, 'generate_prompt'):
+
+            if hasattr(skill_module, "run"):
+                result = skill_module.run(params, self.vault_path, llm_client, context)
+                return {
+                    "status": "success",
+                    "skill": skill_name,
+                    "result": result,
+                    "timestamp": datetime.now().isoformat(),
+                }
+
+            if llm_client and hasattr(skill_module, "generate_prompt"):
                 prompt = skill_module.generate_prompt(params, self.vault_path)
-            else:
-                # Use default prompt structure
-                prompt = self._create_default_prompt(skill_name, params)
-            
-            # Save prompt to temporary file
-            prompt_file = self.vault_path / '.current_skill_prompt.txt'
-            prompt_file.write_text(prompt)
-            
-            # Run qwen Code
-            import subprocess
-            
-            cmd = [
-                'qwen',
-                prompt,
-                '-y'
-            ]
-            
-            logger.info(f'Running qwen Code with skill: {skill_name}')
-            
-            result = subprocess.run(
-                cmd,
-                cwd=str(self.vault_path),
-                capture_output=True,
-                text=True,
-                timeout=600
-            )
-            
-            if result.returncode == 0:
-                logger.info(f'Skill {skill_name} executed successfully via qwen Code')
-                return True
-            else:
-                logger.error(f'qwen Code failed: {result.stderr}')
-                return False
-                
+                system = "You are an expert SEO assistant. Complete the task precisely."
+                content = llm_client.generate_sync(system, prompt)
+                prompt_file = self.vault_path / ".current_skill_prompt.txt"
+                prompt_file.write_text(prompt)
+                output_file = self.vault_path / "Logs" / f"{skill_name}_{datetime.now().strftime('%Y%m%d')}.md"
+                output_file.parent.mkdir(parents=True, exist_ok=True)
+                output_file.write_text(content)
+                return {
+                    "status": "success",
+                    "skill": skill_name,
+                    "result": {"output": str(output_file)},
+                    "timestamp": datetime.now().isoformat(),
+                }
+
+            return self.execute(skill_name, params)
+
         except Exception as e:
-            logger.error(f'Failed to execute skill with qwen: {e}')
+            logger.error("Failed to execute skill with LLM: %s", e)
+            return {
+                "status": "error",
+                "error": str(e),
+                "timestamp": datetime.now().isoformat(),
+            }
+
+    def execute_with_qwen(self, skill_name: str, params: Dict[str, Any]) -> bool:
+        """Deprecated: use execute_with_llm instead."""
+        logger.warning("execute_with_qwen is deprecated; use execute_with_llm")
+        try:
+            from llm_client import LLMClient
+            llm = LLMClient()
+            result = self.execute_with_llm(skill_name, params, llm)
+            return result.get("status") == "success"
+        except Exception as e:
+            logger.error("LLM execution failed: %s", e)
             return False
     
     def _create_default_prompt(self, skill_name: str, params: Dict[str, Any]) -> str:

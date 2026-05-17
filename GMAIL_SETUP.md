@@ -30,13 +30,20 @@ Open: https://console.cloud.google.com/
    - User support email: Your email
    - Developer contact: Your email
    - Click "SAVE AND CONTINUE"
-   - Skip "Scopes" (click SAVE AND CONTINUE)
-   - Skip "Test users" (click SAVE AND CONTINUE)
+   - **Scopes:** Add these Gmail scopes (Edit app → Scopes → Add):
+     - `https://www.googleapis.com/auth/gmail.readonly`
+     - `https://www.googleapis.com/auth/gmail.send`
+   - Click "SAVE AND CONTINUE"
+   - **Test users (REQUIRED):** Click **+ ADD USERS** and add:
+     - `app.reorank@gmail.com` (inbox account — must sign in with this)
+     - Any other emails you use to send test requests
+   - Click "SAVE AND CONTINUE"
 
 4. Now create the OAuth client ID:
-   - Application type: **Desktop app**
-   - Name: `SEO Employee Gmail`
+   - Application type: **Desktop app** (NOT Web application)
+   - Name: `ReoRank SEO Agent`
    - Click **CREATE**
+   - **Note:** Desktop apps do NOT use "Authorised JavaScript origins". If you see that field, you picked the wrong client type.
 
 ### 5. Download Credentials
 1. A popup will appear with your Client ID and Secret
@@ -46,9 +53,10 @@ Open: https://console.cloud.google.com/
 
 ### 6. Run Authentication
 ```bash
-cd /Users/arshah/Documents/GitHub/ai-seo-fte
+cd ai-seo-Ftemp
 source venv/bin/activate
-python auth_gmail.py
+rm -f token.json
+python auth_gmail_send.py
 ```
 
 A browser window will open:
@@ -87,8 +95,34 @@ rm token.json
 python auth_gmail.py
 ```
 
-### Error: "Redirect URI mismatch"
-Make sure you selected "Desktop app" when creating OAuth credentials (not "Web application")
+### Error: redirect_uri_mismatch
+- Use **Desktop app** OAuth client (not Web).
+- If stuck on Web client, add redirect URIs: `http://localhost:8080/` and `http://127.0.0.1:8080/`
+- Re-run `python auth_gmail_send.py` (fixed port 8080).
+
+### Error 403: access_denied — "app has not completed Google verification"
+
+Your OAuth app (e.g. "AI writer") is in **Testing** mode. Only **Test users** may sign in.
+
+1. [Google Cloud Console](https://console.cloud.google.com/) → **APIs & Services** → **OAuth consent screen**
+2. Confirm **Publishing status** shows **Testing** (OK for now)
+3. Scroll to **Test users** → **+ ADD USERS**
+4. Add exactly: `app.reorank@gmail.com`
+5. **Save** and wait 1–2 minutes
+6. Run `python auth_gmail_send.py` again
+7. Sign in with **app.reorank@gmail.com** (not a different Gmail)
+
+If you are already a test user and still blocked:
+- Remove and re-add the email under Test users
+- Use an incognito window
+- Confirm you are in the **same Google Cloud project** that owns the OAuth client in `gmail-credentials.json`
+
+### "Authorised JavaScript origins missing"
+
+This only applies to **Web application** clients. This project uses **Desktop app** OAuth.
+
+- **Fix:** Create a new OAuth client → type **Desktop app** → download JSON → replace `gmail-credentials.json`
+- Desktop clients do not need JavaScript origins
 
 ---
 

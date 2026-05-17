@@ -1,15 +1,14 @@
 """
 Enhanced Orchestrator for SEO Content Writing Employee
 
-Monitors Content_Ideas folder and triggers qwen Code to process items.
-Uses Agent Skills for intelligent, reusable workflows.
+Monitors Content_Ideas folder and runs the Python API pipeline
+(OpenRouter, ScrapingFish, Flair NLP, divided content writing).
 """
 
 import os
 import sys
 import time
 import logging
-import subprocess
 import re
 from pathlib import Path
 from datetime import datetime
@@ -17,6 +16,7 @@ from dotenv import load_dotenv
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).parent))
 
 # Import email tracker
 from email_tracker import EmailTracker
@@ -53,7 +53,7 @@ class SEOContentOrchestrator:
         self.vault_path = Path(vault_path)
         self.check_interval = check_interval
         
-        # Import skill executor
+        # Import skill executor (vault paths, optional legacy skills)
         try:
             from skills.skill_loader import SkillExecutor
             self.skill_executor = SkillExecutor(str(vault_path))
@@ -61,6 +61,15 @@ class SEOContentOrchestrator:
         except Exception as e:
             logger.warning(f'Could not load skill executor: {e}')
             self.skill_executor = None
+
+        # API pipeline runner
+        try:
+            from pipeline_runner import ArticlePipelineRunner
+            self.pipeline_runner = ArticlePipelineRunner(vault_path)
+            logger.info('Article pipeline runner initialized')
+        except Exception as e:
+            logger.warning(f'Could not load pipeline runner: {e}')
+            self.pipeline_runner = None
         
         # Initialize email tracker
         self.tracker = EmailTracker(str(vault_path))
@@ -86,6 +95,11 @@ class SEOContentOrchestrator:
         self.processed_files = set()
         self.processed_approved = set()  # Track approved files that have been sent
         self._load_processed_files()
+
+        # Optional: pause historical backlog and only process fresh incoming requests.
+        self.pause_existing_backlog = os.getenv('ORCHESTRATOR_PAUSE_BACKLOG', 'false').lower() == 'true'
+        if self.pause_existing_backlog:
+            self._pause_existing_backlog()
         
         logger.info(f'Enhanced Orchestrator initialized with Skills')
         logger.info(f'Vault path: {self.vault_path}')
@@ -97,7 +111,7 @@ class SEOContentOrchestrator:
         if cache_file.exists():
             try:
                 content = cache_file.read_text()
-                self.processed_files = set(content.strip().split('\n'))
+                self.processed_files = {line.strip() for line in content.split('\n') if line.strip()}
                 logger.info(f'Loaded {len(self.processed_files)} processed files')
             except Exception as e:
                 logger.warning(f'Could not load processed files cache: {e}')
@@ -109,6 +123,28 @@ class SEOContentOrchestrator:
         with open(cache_file, 'a') as f:
             f.write(f'{filepath}\n')
         self.processed_files.add(filepath)
+
+    def _pause_existing_backlog(self):
+        """Mark current Content_Ideas files as processed so only fresh requests run."""
+        try:
+            existing_files = {str(f) for f in self.content_ideas.glob('*.md')}
+            to_mark = sorted(existing_files - self.processed_files)
+            if not to_mark:
+                logger.info('Backlog pause enabled: no historical Content_Ideas backlog to mark')
+                return
+
+            cache_file = self.vault_path / '.processed_files.txt'
+            with open(cache_file, 'a') as f:
+                for fp in to_mark:
+                    f.write(f'{fp}\n')
+                    self.processed_files.add(fp)
+
+            logger.info(
+                'Backlog pause enabled: marked %d existing Content_Ideas files as processed (fresh incoming only)',
+                len(to_mark),
+            )
+        except Exception as e:
+            logger.warning(f'Could not mark existing backlog as processed: {e}')
     
     def get_pending_items(self) -> list:
         """Get list of pending items in Content_Ideas folder."""
@@ -134,6 +170,9 @@ class SEOContentOrchestrator:
             Type: 'keyword_research', 'content_writing', 'content_optimization', or 'general'
         """
         content_lower = content.lower()
+
+        if 'type: content_request' in content_lower or 'type: email_request' in content_lower:
+            return 'content_writing'
         
         # Keyword research indicators
         keyword_indicators = [
@@ -202,89 +241,40 @@ class SEOContentOrchestrator:
             # Extract topic from filename or content
             topic = self.extract_topic(filepath, content)
 
-            # Execute skill if available
-            if self.skill_executor:
-                # Determine flow based on content type
-                if content_type in ['content_writing', 'general']:
-                    logger.info(f'Starting full SEO content pipeline for topic: {topic}')
-                    
-                    # 1. Keyword Research
-                    logger.info('Step 1/3: Executing Keyword Research')
-                    kr_params = {
-                        'topic': topic,
-                        'priority': 'high' if 'high' in content.lower() else 'medium',
-                        'source_file': str(filepath)
-                    }
-                    kr_success = self.skill_executor.execute_with_qwen('keyword_research', kr_params)
-                    
-                    if not kr_success:
-                        logger.warning('Keyword research failed, but continuing to SERP analysis')
-                    
-                    # 2. SERP Checking
-                    logger.info('Step 2/3: Executing SERP Checking')
-                    serp_params = {
-                        'topic': topic,
-                        'priority': kr_params['priority'],
-                        'keyword_brief': f'Content_Briefs/KEYWORD_BRIEF_{self.extract_topic(filepath, content).replace(" ", "_").lower()}.md'
-                    }
-                    serp_success = self.skill_executor.execute_with_qwen('serp_checking', serp_params)
-                    
-                    if not serp_success:
-                        logger.warning('SERP checking failed, but continuing to content writing')
-                    
-                    # 3. Content Writing
-                    logger.info('Step 3/3: Executing Content Writing')
-                    write_params = {
-                        'topic': topic,
-                        'priority': kr_params['priority'],
-                        'brief_file': serp_params['keyword_brief'],
-                        'serp_report': f'Content_Briefs/SERP_ANALYSIS_{self.extract_topic(filepath, content).replace(" ", "_").lower()}.md'
-                    }
-                    success = self.skill_executor.execute_with_qwen('content_writing', write_params)
+            success = False
+            if self.pipeline_runner and content_type in ['content_writing', 'general', 'email_request']:
+                logger.info('Running API pipeline for: %s', filepath.name)
+                success = self.pipeline_runner.process_content_idea(filepath, content)
+            elif self.skill_executor:
+                params = {
+                    'topic': topic,
+                    'priority': 'high' if 'high' in content.lower() else 'medium',
+                    'source_file': str(filepath),
+                }
+                skill_map = {
+                    'keyword_research': 'keyword_research',
+                    'content_optimization': 'content_optimization',
+                }
+                skill_name = skill_map.get(content_type, 'keyword_research')
+                result = self.skill_executor.execute_with_llm(skill_name, params)
+                success = result.get('status') == 'success'
 
-                else:
-                    # Map other content types to single skills
-                    skill_map = {
-                        'keyword_research': 'keyword_research',
-                        'content_optimization': 'content_optimization'
-                    }
-                    skill_name = skill_map.get(content_type, 'keyword_research')
-                    
-                    logger.info(f'Executing single skill: {skill_name} for topic: {topic}')
-                    
-                    params = {
-                        'topic': topic,
-                        'priority': 'high' if 'high' in content.lower() else 'medium',
-                        'source_file': str(filepath)
-                    }
-                    
-                    if skill_name == 'content_optimization':
-                        params['target_keyword'] = topic
-                        
-                    success = self.skill_executor.execute_with_qwen(skill_name, params)
+            if success:
+                self._update_dashboard('processed', filepath.name, content_type)
+                self._save_processed_file(str(filepath))
+                logger.info('Successfully processed: %s', filepath.name)
 
-                if success:
-                    self._update_dashboard('processed', filepath.name, content_type)
-                    self._save_processed_file(str(filepath))
-                    logger.info(f'✓ Successfully processed: {filepath.name}')
+                done_folder = self.vault_path / 'Done'
+                done_folder.mkdir(parents=True, exist_ok=True)
+                done_file = done_folder / filepath.name
+                filepath.rename(done_file)
+                logger.info('Moved to Done: %s', filepath.name)
 
-                    # Move original file to Done folder (cleanup Content_Ideas)
-                    done_folder = self.vault_path / 'Done'
-                    done_folder.mkdir(parents=True, exist_ok=True)
-                    done_file = done_folder / filepath.name
-                    filepath.rename(done_file)
-                    logger.info(f'📁 Moved to Done: {filepath.name}')
-
-                    # Send email if requested
-                    if send_email and recipient_email:
-                        logger.info(f'Sending completion email to: {recipient_email}')
-                        self._send_completion_email(recipient_email, filepath.name, topic, content_type)
-                else:
-                    logger.warning(f'Skill execution failed for: {filepath.name}')
+                if send_email and recipient_email:
+                    logger.info('Sending completion email to: %s', recipient_email)
+                    self._send_completion_email(recipient_email, filepath.name, topic, content_type)
             else:
-                # Fallback to direct qwen Code
-                logger.warning('Skill executor not available, using fallback')
-                self._process_with_fallback(filepath, content, content_type)
+                logger.warning('Pipeline failed for: %s', filepath.name)
         
         except Exception as e:
             logger.error(f'Error processing {filepath.name}: {e}')
@@ -296,6 +286,7 @@ class SEOContentOrchestrator:
         
         # Look for recipient_email or to_email in frontmatter or content
         patterns = [
+            r'sender_email:\s*([^\s\n]+)',
             r'recipient_email:\s*([^\s\n]+)',
             r'to_email:\s*([^\s\n]+)',
             r'send to:\s*([^\s\n]+)',
@@ -902,7 +893,7 @@ def main():
     """Main entry point."""
     load_dotenv()
     
-    vault_path = os.getenv('VAULT_PATH', '/Users/arshah/Documents/GitHub/ai-seo-fte/SEO_Employee_Vault')
+    vault_path = os.getenv('VAULT_PATH', './SEO_Employee_Vault')
     check_interval = int(os.getenv('ORCHESTRATOR_INTERVAL', '30'))
     
     orchestrator = SEOContentOrchestrator(

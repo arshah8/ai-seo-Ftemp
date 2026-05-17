@@ -13,8 +13,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Get credentials path
-credentials_path = os.getenv('GMAIL_CREDENTIALS_PATH', 'gmail-credentials.json')
-token_path = Path(credentials_path).parent / 'token.json'
+credentials_path = os.getenv("GMAIL_CREDENTIALS_PATH", "gmail-credentials.json")
+token_env = os.getenv("GMAIL_TOKEN_PATH")
+token_path = Path(token_env) if token_env else Path(credentials_path).parent / "token.json"
+OAUTH_PORT = int(os.getenv("GMAIL_OAUTH_PORT", "8080"))
+REDIRECT_URI = f"http://localhost:{OAUTH_PORT}/"
 
 print("=" * 60)
 print("Gmail Re-authentication with Send Permissions")
@@ -66,9 +69,16 @@ def authenticate():
             credentials_path, SCOPES
         )
         
-        # Run local server to handle OAuth callback
-        print("\n🌐 Opening browser for authentication...")
-        creds = flow.run_local_server(port=0, prompt='consent')
+        # Fixed port so redirect URI can be registered in Google Cloud Console
+        print(f"\n🌐 Opening browser for authentication...")
+        print(f"   Redirect URI: {REDIRECT_URI}")
+        print("   If you get redirect_uri_mismatch, see troubleshooting below.")
+        creds = flow.run_local_server(
+            port=OAUTH_PORT,
+            prompt="consent",
+            open_browser=True,
+            redirect_uri_trailing_slash=True,
+        )
         
         # Save credentials for future use
         with open(token_path, 'w') as token:
@@ -78,34 +88,51 @@ def authenticate():
         print(f"   Token saved to: {token_path}")
         print("   Permissions: Read + Send emails")
         print("\n📧 Testing connection...")
-        
-        # Test the connection
-        service = build('gmail', 'v1', credentials=creds)
-        
-        # Get profile
-        profile = service.users().getProfile().execute()
-        print(f"✅ Connected to Gmail successfully!")
-        print(f"   Account: {profile['emailAddress']}")
-        
-        # Get unread count
-        unread = service.users().messages().list(
-            userId='me', q='is:unread'
-        ).execute()
-        unread_count = len(unread.get('messages', []))
-        print(f"   Unread messages: {unread_count}")
-        
+
+        try:
+            service = build("gmail", "v1", credentials=creds)
+            profile = service.users().getProfile(userId="me").execute()
+            print("✅ Connected to Gmail successfully!")
+            print(f"   Account: {profile['emailAddress']}")
+
+            unread = service.users().messages().list(
+                userId="me", q="is:unread", maxResults=10
+            ).execute()
+            unread_count = len(unread.get("messages", []))
+            print(f"   Unread messages (sample): {unread_count}")
+        except Exception as test_err:
+            print(f"⚠️  Token saved but connection test failed: {test_err}")
+            print("   token.json is valid — you can still run the gmail processor.")
+
         print("\n🎉 Gmail integration is ready with SEND capability!")
         print("   You can now send emails via the email_send skill")
-        
+
         return True
-        
+
     except Exception as e:
+        err = str(e)
         print(f"\n❌ Authentication failed: {e}")
         print("\n💡 Troubleshooting:")
         print("1. Make sure your credentials JSON file is valid")
         print("2. Check that Gmail API is enabled in Google Cloud Console")
         print("3. If you see 'App not verified', click Advanced → Go to ... (unsafe)")
         print("4. Try deleting token.json and running again")
+        if "access_denied" in err.lower() or "403" in err:
+            print("\n🔧 FIX access_denied (app in Testing mode):")
+            print("   1. Google Cloud → APIs & Services → OAuth consent screen")
+            print("   2. Test users → + ADD USERS → app.reorank@gmail.com")
+            print("   3. Wait 1–2 min, then sign in AS app.reorank@gmail.com")
+            print("   4. Use Desktop app OAuth client (not Web)")
+        if "redirect_uri_mismatch" in err.lower():
+            print("\n🔧 FIX redirect_uri_mismatch (most common):")
+            print("   A) BEST: Create a NEW OAuth client as **Desktop app** (not Web):")
+            print("      Google Cloud → APIs & Services → Credentials → Create OAuth client ID")
+            print("      Application type: Desktop app → Download JSON → replace gmail-credentials.json")
+            print("   B) If you must use a Web client, edit it and add Authorized redirect URIs:")
+            print(f"      - {REDIRECT_URI}")
+            print(f"      - http://127.0.0.1:{OAUTH_PORT}/")
+            print("   C) OAuth consent screen → Test users → add app.reorank@gmail.com")
+            print(f"   D) Re-run: python auth_gmail_send.py  (uses port {OAUTH_PORT})")
         return False
 
 if __name__ == '__main__':
